@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Job Matcher</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f, #0f172a);
+      padding: 24px 40px;
+      border-bottom: 1px solid #1e40af;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 26px;
+      color: #a7c6ec;
+      font-weight: 700;
+    }
+
+    header span {
+      background: #1e40af;
+      color: #93c5fd;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      color: #a7c6ec;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-badge {
+      background: #1e40af;
+      color: #93c5fd;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .file-zone {
+      border: 2px dashed #334155;
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 12px;
+    }
+
+    .file-zone:hover { border-color: #a7c6ec; background: #0f172a; }
+
+    .file-zone input[type="file"] { display: none; }
+
+    .file-zone .icon { font-size: 32px; margin-bottom: 8px; }
+
+    .file-zone p { color: #94a3b8; font-size: 14px; }
+
+    .file-zone .selected { color: #34d399; font-size: 13px; margin-top: 6px; }
+
+    btn, .btn {
+      display: inline-block;
+      padding: 10px 24px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      background: #1e40af;
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-primary:disabled {
+      background: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background: #065f46;
+      color: #34d399;
+    }
+
+    .btn-success:hover { background: #047857; }
+
+    .status {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status.success { background: #064e3b; color: #34d399; display: block; }
+    .status.error   { background: #450a0a; color: #f87171; display: block; }
+    .status.loading { background: #1e3a5f; color: #93c5fd; display: block; }
+
+    /* Résultats scoring */
+    .results-card {
+      grid-column: 1 / -1;
+    }
+
+    .score-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 14px;
+    }
+
+    .score-table th {
+      background: #0f172a;
+      color: #60a5fa;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+    }
+
+    .score-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: top;
+    }
+
+    .score-table tr:hover td { background: #0f172a; }
+
+    .score-bar {
+      height: 8px;
+      background: #334155;
+      border-radius: 4px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+
+    .compatible-yes {
+      background: #064e3b;
+      color: #34d399;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .compatible-no {
+      background: #450a0a;
+      color: #f87171;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .rang-badge {
+      background: #1e3a5f;
+      color: #93c5fd;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .rang-1 { background: #713f12; color: #fbbf24; }
+    .rang-2 { background: #1e3a5f; color: #93c5fd; }
+    .rang-3 { background: #3b1f0a; color: #fb923c; }
+
+    .points { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+    .points span { color: #34d399; }
+    .points span.bad { color: #f87171; }
+
+    /* Chatbot */
+    .chat-card {
+      grid-column: 1 / -1;
+    }
+
+    .chat-messages {
+      height: 320px;
+      overflow-y: auto;
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .msg.user {
+      background: #1e40af;
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot {
+      background: #1e293b;
+      color: #e2e8f0;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    .msg.bot .sources {
+      margin-top: 8px;
+      font-size: 11px;
+      color: #60a5fa;
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+    }
+
+    .chat-input input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: #e2e8f0;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .chat-input input:focus { border-color: #60a5fa; }
+
+    .chat-input button {
+      background: #1e40af;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .chat-input button:hover { background: #1d4ed8; }
+
+    .empty-state {
+      text-align: center;
+      color: #475569;
+      padding: 40px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #334155;
+      border-top-color: #60a5fa;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .summary-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .summary-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .summary-item .val {
+      font-size: 28px;
+      font-weight: 700;
+      color: #60a5fa;
+    }
+
+    .summary-item .lbl {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 CV Job Matcher</h1>
+  <span>RAG + Agent AI</span>
+</header>
+
+<div class="container">
+
+  <!-- ÉTAPE 1 : Job Description -->
+  <div class="card">
+    <h2><span class="step-badge">1</span> Job Description</h2>
+    <div class="file-zone" onclick="document.getElementById('jd-input').click()">
+      <input type="file" id="jd-input" accept=".pdf" onchange="handleJDSelect(this)">
+      <div class="icon">📄</div>
+      <p>Clique pour sélectionner le PDF de l'offre d'emploi</p>
+      <div class="selected" id="jd-name"></div>
+    </div>
+    <button class="btn btn-primary" id="btn-upload-jd" onclick="uploadJD()" disabled>
+      Charger la Job Description
+    </button>
+    <div class="status" id="status-jd"></div>
+  </div>
+
+  <!-- ÉTAPE 2 : CVs -->
+  <div class="card">
+    <h2><span class="step-badge">2</span> CVs des Candidats</h2>
+    <div class="file-zone" onclick="document.getElementById('cv-input').click()">
+      <input type="file" id="cv-input" accept=".pdf" multiple onchange="handleCVSelect(this)">
+      <div class="icon">📋</div>
+      <p>Clique pour sélectionner les CVs (max 5 PDFs)</p>
+      <div class="selected" id="cv-names"></div>
+    </div>
+    <button class="btn btn-primary" id="btn-upload-cv" onclick="uploadCVs()" disabled>
+      Charger les CVs
+    </button>
+    <div class="status" id="status-cv"></div>
+  </div>
+
+  <!-- ÉTAPE 3 : Scoring -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2><span class="step-badge">3</span> Lancer le Scoring</h2>
+    <button class="btn btn-success" onclick="launchScoring()">
+      ⚡ Analyser et Scorer tous les CVs
+    </button>
+    <div class="status" id="status-score"></div>
+  </div>
+
+  <!-- Résultats -->
+  <div class="card results-card" id="results-section" style="display:none">
+    <h2>📊 Résultats du Scoring</h2>
+    <div class="summary-bar" id="summary-bar"></div>
+    <table class="score-table">
+      <thead>
+        <tr>
+          <th>Rang</th>
+          <th>Candidat</th>
+          <th>Score Final</th>
+          <th>Score MinLM</th>
+          <th>Score LLM</th>
+          <th>Compatible</th>
+          <th>Analyse</th>
+        </tr>
+      </thead>
+      <tbody id="score-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- Chatbot -->
+  <div class="card chat-card">
+    <h2><span class="step-badge">4</span> Chatbot RH</h2>
+    <div class="chat-messages" id="chat-messages">
+      <div class="empty-state">
+        💬 Posez une question sur les candidats après le scoring...<br>
+        <small style="color:#334155">Ex: "Quel est le meilleur candidat ?"</small>
+      </div>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="chat-input" placeholder="Posez une question sur les candidats..."
+             onkeydown="if(event.key==='Enter') sendMessage()">
+      <button onclick="sendMessage()">Envoyer</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API = 'http://localhost:8000/api';
+  let jdFile = null;
+  let cvFiles = [];
+
+  // --- Sélection fichiers ---
+  function handleJDSelect(input) {
+    jdFile = input.files[0];
+    if (jdFile) {
+      document.getElementById('jd-name').textContent = '✅ ' + jdFile.name;
+      document.getElementById('btn-upload-jd').disabled = false;
+    }
+  }
+
+  function handleCVSelect(input) {
+    cvFiles = Array.from(input.files).slice(0, 5);
+    if (cvFiles.length > 0) {
+      document.getElementById('cv-names').textContent =
+        '✅ ' + cvFiles.length + ' fichier(s) : ' + cvFiles.map(f => f.name).join(', ');
+      document.getElementById('btn-upload-cv').disabled = false;
+    }
+  }
+
+  // --- Upload JD ---
+  async function uploadJD() {
+    const status = document.getElementById('status-jd');
+    status.className = 'status loading';
+    status.innerHTML = '<span class="spinner"></span> Chargement de la Job Description...';
+
+    const formData = new FormData();
+    formData.append('file', jdFile);
+
+    try {
+      const res = await fetch(`${API}/upload-job`, { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok) {
+        status.className = 'status success';
+        status.textContent = '✅ ' + data.message;
+      } else {
+        status.className = 'status error';
+        status.textContent = '❌ ' + (data.detail || 'Erreur');
+      }
+    } catch (e) {
+      status.className = 'status error';
+      status.textContent = '❌ Serveur non accessible. Lance python main.py';
+    }
+  }
+
+  // --- Upload CVs ---
+  async function uploadCVs() {
+    const status = document.getElementById('status-cv');
+    status.className = 'status loading';
+    status.innerHTML = '<span class="spinner"></span> Chargement des CVs...';
+
+    const formData = new FormData();
+    const fields = ['file1','file2','file3','file4','file5'];
+    cvFiles.forEach((f, i) => formData.append(fields[i], f));
+
+    try {
+      const res = await fetch(`${API}/upload-cvs`, { method: 'POST', body: formData });
+      const data = await res.json();
+      if (res.ok) {
+        status.className = 'status success';
+        status.textContent = '✅ ' + data.message + ' → ' + data.cvs.join(', ');
+      } else {
+        status.className = 'status error';
+        status.textContent = '❌ ' + (data.detail || 'Erreur');
+      }
+    } catch (e) {
+      status.className = 'status error';
+      status.textContent = '❌ Serveur non accessible.';
+    }
+  }
+
+  // --- Scoring ---
+  async function launchScoring() {
+    const status = document.getElementById('status-score');
+    status.className = 'status loading';
+    status.innerHTML = '<span class="spinner"></span> Analyse en cours... (30-60 secondes, ne ferme pas la page)';
+    document.getElementById('results-section').style.display = 'none';
+
+    try {
+      const res = await fetch(`${API}/score`, { method: 'POST' });
+      const data = await res.json();
+
+      if (res.ok) {
+        status.className = 'status success';
+        status.textContent = '✅ Scoring terminé !';
+        afficherResultats(data);
+      } else {
+        status.className = 'status error';
+        status.textContent = '❌ ' + (data.detail || 'Erreur');
+      }
+    } catch (e) {
+      status.className = 'status error';
+      status.textContent = '❌ Erreur de connexion.';
+    }
+  }
+
+  // --- Afficher résultats ---
+  function afficherResultats(data) {
+    document.getElementById('results-section').style.display = 'block';
+    const r = data.resume;
+
+    // Résumé
+    document.getElementById('summary-bar').innerHTML = `
+      <div class="summary-item"><div class="val">${r.nombre_cvs}</div><div class="lbl">CVs analysés</div></div>
+      <div class="summary-item"><div class="val">${r.score_moyen}%</div><div class="lbl">Score moyen</div></div>
+      <div class="summary-item"><div class="val">${r.score_max}%</div><div class="lbl">Meilleur score</div></div>
+      <div class="summary-item"><div class="val">${r.nombre_compatibles}</div><div class="lbl">Compatible(s)</div></div>
+      <div class="summary-item"><div class="val" style="font-size:14px">${r.meilleur_candidat.replace('.pdf','')}</div><div class="lbl">Meilleur candidat</div></div>
+    `;
+
+    // Tableau
+    const tbody = document.getElementById('score-tbody');
+    tbody.innerHTML = '';
+    data.classement.forEach(c => {
+      const couleur = c.score_final >= 60 ? '#34d399' : c.score_final >= 40 ? '#fbbf24' : '#f87171';
+      const rangClass = c.rang <= 3 ? `rang-${c.rang}` : '';
+      const pointsForts = c.points_forts.slice(0,2).map(p => `<span>✅ ${p}</span>`).join('<br>');
+      const pointsFaibles = c.points_faibles.slice(0,1).map(p => `<span class="bad">❌ ${p}</span>`).join('<br>');
+
+      tbody.innerHTML += `
+        <tr>
+          <td><span class="rang-badge ${rangClass}">${c.rang}</span></td>
+          <td><strong>${c.cv_name.replace('.pdf','')}</strong></td>
+          <td>
+            <strong style="color:${couleur};font-size:18px">${c.score_final}%</strong>
+            <div class="score-bar"><div class="score-bar-fill" style="width:${c.score_final}%;background:${couleur}"></div></div>
+          </td>
+          <td style="color:#94a3b8">${c.score_semantique}%</td>
+          <td style="color:#94a3b8">${c.score_llm}%</td>
+          <td><span class="${c.compatible ? 'compatible-yes' : 'compatible-no'}">${c.compatible ? '✅ Oui' : '❌ Non'}</span></td>
+          <td class="points">${pointsForts}${pointsFaibles ? '<br>' + pointsFaibles : ''}<br><em style="color:#475569;font-size:11px">${c.recommandation.substring(0,80)}...</em></td>
+        </tr>`;
+    });
+
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // --- Chatbot ---
+  async function sendMessage() {
+    const input = document.getElementById('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const messages = document.getElementById('chat-messages');
+
+    // Vider l'état vide
+    const emptyState = messages.querySelector('.empty-state');
+    if (emptyState) emptyState.remove();
+
+    // Message utilisateur
+    messages.innerHTML += `<div class="msg user">${text}</div>`;
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+
+    // Message de chargement
+    const loadingId = 'loading-' + Date.now();
+    messages.innerHTML += `<div class="msg bot" id="${loadingId}"><span class="spinner"></span> En train de répondre...</div>`;
+    messages.scrollTop = messages.scrollHeight;
+
+    try {
+      const res = await fetch(`${API}/ask`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+
+      document.getElementById(loadingId).remove();
+
+      if (res.ok) {
+        const sources = data.sources && data.sources.length > 0
+          ? `<div class="sources">📎 Sources : ${data.sources.join(', ')}</div>` : '';
+        messages.innerHTML += `<div class="msg bot">${data.answer}${sources}</div>`;
+      } else {
+        messages.innerHTML += `<div class="msg bot" style="color:#f87171">❌ ${data.detail || 'Erreur'}</div>`;
+      }
+    } catch (e) {
+      document.getElementById(loadingId).remove();
+      messages.innerHTML += `<div class="msg bot" style="color:#f87171">❌ Serveur non accessible.</div>`;
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+  }
+</script>
+
+</body>
+</html>
